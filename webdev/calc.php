@@ -6,7 +6,7 @@ if(!isset($_SESSION['name'])) {
   echo("<a href='login.html'>Войти в аккаунт</a>");
   // Правильный вариант
   //header('Location: login.html');
-  // Ещё одинн способ
+  // Ещё один способ
   echo("<meta http-equiv='refresh' content='3; url=login.html'></meta>");
   die();
 }
@@ -56,25 +56,46 @@ if(!isset($_SESSION['name'])) {
         gap: 10px;
         margin-bottom: 15px;
       }
+      button:disabled {
+        background-color: #949292;
+      }
     </style>
     <script>
-      function calculateSum() {
-        let X = parseFloat(document.getElementById("X").value);
-        let Y = parseFloat(document.getElementById("Y").value);
-        let Z = X + Y;
-        document.getElementById("Z").value = Z;
+      function setDisabled(disabled) {
+        document.getElementById('plus').disabled = disabled;
+        document.getElementById('minus').disabled = disabled;
+        document.getElementById('mult').disabled = disabled;
       }
-      function calсulateDiff() {
-        let X = parseFloat(document.getElementById("X").value);
-        let Y = parseFloat(document.getElementById("Y").value);
-        let Z = X - Y;
-        document.getElementById("Z").value = Z;
-      }
-      function calсulateMult() {
-        let X = parseFloat(document.getElementById("X").value);
-        let Y = parseFloat(document.getElementById("Y").value);
-        let Z = X * Y;
-        document.getElementById("Z").value = Z;
+
+      function calculate(operation) {
+        setDisabled(true);
+        document.getElementById('Z').value = 'Производим расчет...';
+        let x = parseFloat(document.getElementById("X").value);
+        let y = parseFloat(document.getElementById("Y").value);
+
+        const xhr = new XMLHttpRequest();
+
+        const url = `api/operations_service.php?operation=${operation}&x=${x}&y=${y}`;
+
+        xhr.open('GET', url);
+
+        console.log('Запрос отправляется!');
+
+        xhr.onload = function () {
+          console.log('Ответ получен: ', xhr.responseText);
+          setDisabled(false);
+
+          if(xhr.status === 200) {
+            document.getElementById("Z").value = xhr.responseText;
+          } else if (xhr.status === 401) {
+            window.location.href = "login.html";
+          } else {
+            document.getElementById("Z").value = '';
+            alert(`Ошибка ${xhr.status}: ${xhr.responseText}`)
+          }
+        }
+
+        xhr.send();
       }
     </script>
   </head>
@@ -90,13 +111,14 @@ if(!isset($_SESSION['name'])) {
       <input class="number" id="Y" />
     </div>
     <div class="controls">
-      <button onclick="calculateSum()">+</button>
-      <button onclick="calсulateDiff()">-</button>
-      <button onclick="calсulateMult()">*</button>
+      <button id="plus" onclick="calculate('plus')">+</button>
+      <button id="minus" onclick="calculate('minus')">-</button>
+      <button id="mult" onclick="calculate('mult')">*</button>
     </div>
     <div class="field">
       <label for="Z">Z</label>
       <input id="Z" />
     </div>
+    <textarea></textarea>
   </body>
 </html>
