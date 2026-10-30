@@ -14,45 +14,164 @@ if(!isset($_SESSION['name'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Счет за услуги</title>
     <style>
-        td, th {
-            border: 1px solid white;
-            text-align: center;
-            padding: 5px;
-            background-color: #ebafd7;
-        }
-        td {
-            background-color: #dadada;
-        }
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f6fb;
+        padding: 20px;
+        color: #333;
+    }
 
-        .filters {
-            margin-block: 10px;
-        }
-        th {
-            cursor: pointer;
-        }
+    h1 {
+        color: #4527a0;
+        display: inline-block;
+        position: relative;
+        padding-bottom: 8px;
+    }
 
-        th:hover {
-            background: #689cfc;
-        }
+    /* Анимированная линия под заголовком */
+    h1::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0;
+        height: 3px;
+        background: #9575cd;
+        border-radius: 2px;
+        animation: line 1s ease forwards;
+    }
 
-        th.asc, th.desc {
-            background: #fcf268;
-        }
+    @keyframes line {
+        from { width: 0; }
+        to { width: 100%; }
+    }
 
-        th.asc::after {
-            content: ' ↑';
-        }
+    td, th {
+        border: 1px solid white;
+        text-align: center;
+        padding: 5px;
+        background-color: #b39ddb;
+        color: #2e2350;
+    }
+    td {
+        background-color: #ede7f6;
+        color: #333;
+        transition: background-color 0.3s;
+    }
 
-        th.desc::after {
-            content: ' ↓';
-        }
-    </style>
+    /* Подсветка строки при наведении */
+    tbody tr:hover td {
+        background-color: #d1c4e9;
+    }
+
+    /* Плавное появление строк таблицы */
+    tbody tr {
+        animation: appear 0.4s ease;
+    }
+
+    @keyframes appear {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .filters {
+        margin-block: 10px;
+        background: #f3e5f5;
+        border: 1px solid #b39ddb;
+        border-radius: 8px;
+        padding: 10px 15px;
+        animation: appear 0.6s ease;
+    }
+
+    table {
+        border-collapse: collapse;
+        box-shadow: 0 2px 8px rgba(69, 39, 160, 0.15);
+        animation: appear 0.5s ease;
+    }
+
+    th {
+        cursor: pointer;
+    }
+
+    th:hover {
+        background: #9575cd;
+        color: white;
+    }
+
+    th.asc, th.desc {
+        background: #ffe082;
+        color: #333;
+    }
+
+    th.asc::after {
+        content: ' ↑';
+    }
+
+    th.desc::after {
+        content: ' ↓';
+    }
+
+    button {
+        padding: 4px 10px;
+        border: 1px solid #4527a0;
+        background: #5e35b1;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+
+    button:hover {
+        background: #4527a0;
+        transform: scale(1.05);
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    .pages {
+        margin-top: 10px;
+    }
+
+    #total {
+        font-size: 18px;
+        color: #4527a0;
+        animation: appear 0.6s ease;
+    }
+
+    /*Анимации*/
+    th {
+        transition: all 0.3s;
+    }
+
+    button {
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 3px solid #d1c4e9;
+        border-top-color: #5e35b1;
+        border-radius: 14px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from {transform: rotate(0deg);}
+        to {transform: rotate(360deg);}
+    }
+
+</style>
     <script>
 
         let sort = 'operation_date';
         let dir = 'DESC';
 
         let page = 1;
+
+        let limit = 5;
 
         let isLastPage = false;
 
@@ -69,6 +188,7 @@ if(!isset($_SESSION['name'])) {
                 sort = column;
                 dir = 'ASC';
             }
+            page = 1;
             showSort();
             loadData();
         }
@@ -90,36 +210,55 @@ if(!isset($_SESSION['name'])) {
 
         }
 
-        function updateButtons() {
-            document.getElementById('prev').disabled = (page <= 1);
-            document.getElementById('next').disabled = isLastPage;
-        }
+        // function updateButtons() {
+        //     document.getElementById('prev').disabled = (page <= 1);
+        //     document.getElementById('next').disabled = isLastPage;
+        // }
+
+        // function prevPage() {
+        //     if (page <= 1) {
+        //         return;
+        //     }
+        //     page = page - 1;
+        //     isLastPage = false;
+        //     loadData();
+        // }
+
+        // function nextPage() {
+        //     if (isLastPage) {
+        //         return;
+        //     }
+        //     page = page + 1;
+        //     loadData()
+        // }
+
+        // function showPages() {
+
+        //     document.getElementById('page-info').textContent = `Страница ${page} из ${totalPages}`;
+        //     document.getElementById('prev').disabled = page <= 1;
+        //     document.getElementById('next').disabled = page >= totalPages;
+        //     updateButtons();
+        // }
 
         function prevPage() {
-            if (page <= 1) {
-                return;
-            }
             page = page - 1;
-            isLastPage = false;
             loadData();
         }
 
         function nextPage() {
-            if (isLastPage) {
-                return;
-            }
             page = page + 1;
             loadData()
         }
 
-        function showPages() {
-            document.getElementById('page-info').textContent = `Страница ${page}`;
-            updateButtons();
+        function showPages(totalPages) {
+            document.getElementById('page-info').textContent = `Страница ${page} из ${totalPages}`;
+            document.getElementById('prev').disabled = page <= 1;
+            document.getElementById('next').disabled = page >= totalPages;
         }
 
 
         function loadData() {
-            document.getElementById("calcs").innerHTML = '<tr><td colspan="5">Загрузка...</td></tr>';
+            document.getElementById("calcs").innerHTML = '<tr><td colspan="5"><span class="spinner"></span> Идет загрузка</td></tr>';
 
             const date_from = document.getElementById('date_from').value;
             const date_to = document.getElementById('date_to').value;
@@ -134,6 +273,7 @@ if(!isset($_SESSION['name'])) {
                 sort: sort,
                 dir: dir,
                 page: page,
+                limit: limit,
             })
 
             fetch('api/invoice_service.php?' + params.toString())
@@ -148,8 +288,10 @@ if(!isset($_SESSION['name'])) {
                     throw new Error(`Ошибка ${response.status}: ${response.statusText}`);
                 }
             })
-            .then((calcs) => {
-                showCalcs(calcs);
+            .then((data) => {
+                showCalcs(data.calcs);
+                showPages(data.totalPages);
+                document.getElementById('total').innerHTML = `Всего операций: ${data.total}.<b> К оплате: ${data.sum} руб.</b>`;
             })
             .catch((error) => {
                 console.log(error);
@@ -160,26 +302,17 @@ if(!isset($_SESSION['name'])) {
         function showCalcs(calcs){
             if(calcs.length === 0) {
                 document.getElementById("calcs").innerHTML = '<tr><td colspan="5">Ничего не найдено</td></tr>';
-
-                if (page > 1) {
-                    page = page - 1;
-                    loadData();
-                }
-                isLastPage = true;
             }
             else {
                 const html = calcs.map((row) => `<tr>
                 <td>${row.operation_date}</td>
-                <td>${row.X}</td>
-                <td>${row.Y}</td>
+                <td>${row.x}</td>
+                <td>${row.y}</td>
                 <td>${row.operation}</td>
-                <td>${row.Z}</td>
+                <td>${row.z}</td>
                 </tr>`).join('');
                 document.getElementById("calcs").innerHTML = html;
-
-                isLastPage = false;
             }
-            showPages();
         }
 
         function resetFilter() {
@@ -187,7 +320,17 @@ if(!isset($_SESSION['name'])) {
             document.getElementById('date_to').value = '';
             document.getElementById('z_min').value = '';
             document.getElementById('z_max').value = ''; 
+            page = 1;
+            loadData();
+        }
+        function applyFilters(){
+            page = 1;
+            loadData();
+        }
 
+        function changeLimit(){
+            limit = document.getElementById('limit').value;
+            page = 1;
             loadData();
         }
 
@@ -246,14 +389,8 @@ if(!isset($_SESSION['name'])) {
         <label>Результат не больше: </label>                            
         <input type="number" id="z_max" /> 
 
-        <button onclick="loadData()">Применить</button>
+        <button onclick="applyFilters()">Применить</button>
         <button onclick="resetFilter()">Сбросить</button>
-    </div>
-
-    <div class="pages">
-        <button id="prev" onclick="prevPage()">Назад</button>
-        <span id="page-info">Страница 1</span>
-        <button id="next" onclick="nextPage()">Вперед</button>
     </div>
 
     <table>
@@ -272,5 +409,16 @@ if(!isset($_SESSION['name'])) {
             </tr>
         </tbody>
     </table>
+     <div class="pages">
+        <button id="prev" onclick="prevPage()">Назад</button>
+        <span id="page-info"></span>
+        <button id="next" onclick="nextPage()">Вперед</button>
+        <select id="limit" onchange="changeLimit()">
+            <option value="5">5 элементов</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+        </select>
+    </div>
+    <p id="total"></p>
 </body>
 </html>
